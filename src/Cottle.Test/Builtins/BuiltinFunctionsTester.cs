@@ -1,4 +1,6 @@
-﻿using Cottle.Contexts;
+﻿using System;
+using System.Globalization;
+using Cottle.Contexts;
 using NUnit.Framework;
 
 namespace Cottle.Test.Builtins
@@ -58,13 +60,22 @@ namespace Cottle.Test.Builtins
         }
 
         [Test]
-        [TestCase("format(1339936496, 'd:yyyy-MM-dd HH:mm:ss')", "2012-06-17 12:34:56")]
+        [TestCase("format(1339936496, 'd:yyyy-MM-dd HH:mm:ss', 'en-US')", "2012-06-17 12:34:56")]
         [TestCase("format(0.165, 'n:e3', 'en-US')", "1.650e-001")]
         [TestCase("format(4.165, 'n:c', 'fr-FR')", "4,17 €")]
         [TestCase("format(1, 'b:n2')", "True")]
         public void FunctionFormat(string expression, string expected)
         {
             BuiltinFunctionsTester.AssertPrint(expression, expected);
+        }
+
+        [Test]
+        public void FunctionFormatCurrentCulture()
+        {
+            var date = new DateTime(2012, 6, 17, 12, 34, 56, DateTimeKind.Utc);
+            var expected = date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture);
+
+            BuiltinFunctionsTester.AssertPrint("format(1339936496, 'd:yyyy-MM-dd HH:mm:ss')", expected);
         }
 
         [Test]
